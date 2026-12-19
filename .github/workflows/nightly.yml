@@ -9,6 +9,6 @@ jobs:
   regression:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: echo "scheduled regression for moe-serving-sim"
       - run: python3 tests/test_engine.py
