@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software in your research, please cite it as below."
+title: "moe-serving-sim"
+type: software
+authors:
+  - family-names: Chen
+    given-names: Kekun
+repository-code: "https://github.com/chenkekun/moe-serving-sim"
+license: MIT
+version: 0.5.0
+date-released: 2026-11-27
+abstract: "Pure-Python simulator for MoE inference serving: prefix-cache-aware routing, layered prefill, incremental expert transfer, speculative sparse prefill, PD disaggregation."
+keywords:
+  - moe
+  - inference-serving
+  - scheduler
+  - simulation
+  - prefix-cache
