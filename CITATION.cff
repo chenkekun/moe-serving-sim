@@ -6,7 +6,7 @@ authors:
   - family-names: Chen
     given-names: Kekun
 repository-code: "https://github.com/chenkekun/moe-serving-sim"
-license: MIT
+license-url: https://github.com/chenkekun/OmniRep/blob/main/LICENSE
 version: 0.5.0
 date-released: 2026-11-27
 abstract: "Pure-Python simulator for MoE inference serving: prefix-cache-aware routing, layered prefill, incremental expert transfer, speculative sparse prefill, PD disaggregation."
