@@ -1,0 +1,36 @@
+name: status
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 tests/test_engine.py
+      - name: Update status file
+        run: |
+          mkdir -p docs
+          {
+            echo "# Automated status"
+            echo
+            echo "- last check: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "- result: passed"
+            echo "- workflow: ${{ github.workflow }} (#${{ github.run_number }})"
+          } > docs/status.md
+      - name: Commit status
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/status.md
+          git diff --cached --quiet || git commit -m "chore(status): automated check #${{ github.run_number }}"
+          git push
