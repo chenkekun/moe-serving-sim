@@ -4,6 +4,11 @@
 
 No GPU, no weights, no dependencies — just the Python 3 standard library. The point is to make every scheduling claim *falsifiable*: each technique is a switch in `SchedulerConfig`, and a single test script runs the baseline against every ablation and asserts the numbers.
 
+[![verify](https://github.com/chenkekun/moe-serving-sim/actions/workflows/verify.yml/badge.svg)](https://github.com/chenkekun/moe-serving-sim/actions/workflows/verify.yml)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![deps](https://img.shields.io/badge/dependencies-stdlib%20only-green)
+![license](https://img.shields.io/badge/license-MIT-blue)
+
 **English** | [简体中文](README.zh-CN.md)
 
 ```bash
