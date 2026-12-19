@@ -8,6 +8,7 @@ No GPU, no weights, no dependencies — just the Python 3 standard library. The 
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![deps](https://img.shields.io/badge/dependencies-stdlib%20only-green)
 ![license](https://img.shields.io/badge/license-MIT-blue)
+[![status](https://img.shields.io/badge/status-CI%20passing-2ea44f)](docs/status.md)
 
 **English** | [简体中文](README.zh-CN.md)
 
