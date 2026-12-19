@@ -9,6 +9,11 @@ python3 tests/test_engine.py
 # ... ALL PASS —— 15 项断言组
 ```
 
+[![verify](https://github.com/chenkekun/moe-serving-sim/actions/workflows/verify.yml/badge.svg)](https://github.com/chenkekun/moe-serving-sim/actions/workflows/verify.yml)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![deps](https://img.shields.io/badge/dependencies-stdlib%20only-green)
+![license](https://img.shields.io/badge/license-MIT-blue)
+
 [English](README.md) | **简体中文**
 
 ## 模拟什么
