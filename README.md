@@ -4,6 +4,8 @@
 
 No GPU, no weights, no dependencies — just the Python 3 standard library. The point is to make every scheduling claim *falsifiable*: each technique is a switch in `SchedulerConfig`, and a single test script runs the baseline against every ablation and asserts the numbers.
 
+**English** | [简体中文](README.zh-CN.md)
+
 ```bash
 python3 tests/test_engine.py
 # ... ALL PASS —— 15 assertion groups
