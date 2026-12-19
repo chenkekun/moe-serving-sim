@@ -13,9 +13,11 @@
 纯 Python 标准库实现，零第三方依赖。每一条调度结论都*可证伪*：每项技术都是 `SchedulerConfig` 里的一个开关，单个测试脚本会把基线跟每个消融配置逐一对比，并断言数字。
 
 ```bash
-python3 tests/test_engine.py
-# ... ALL PASS —— 15 项断言组
+python verify_all.py
+# ... 5/5 passed
 ```
+
+完整测量表与产出脚本见 [RESULTS.md](RESULTS.md)。
 
 ## 亮点
 
@@ -27,21 +29,17 @@ python3 tests/test_engine.py
 
 ## 模拟什么
 
-引擎把请求的完整生命周期走一遍，每一阶段都有记账（TTFT / TPOT / 传输字节 / 缓存命中 / 时间线）：
+每个 demo 都自包含，把请求的某一阶段走一遍，并带完整记账（TTFT / TPOT / 传输字节 / 缓存命中 / 时间线）：
 
-| 模块 | 文件 | 建模内容 |
+| Demo | 文件 | 建模内容 |
 |---|---|---|
-| 设备与通道 | `engine/device.py` | 每台设备的计算/内存/网络/磁盘带宽、双通道资源占用、专家驻留 LRU |
-| 前缀缓存 | `engine/prefix_cache.py` | radix tree KV 前缀缓存、块对齐匹配、叶子 LRU 淘汰、缓存感知路由打分 |
-| 分层预填充 | `engine/layered_prefill.py` | 层组 × 分块二维流水、计算/通信重叠、跨设备层组流水 |
-| 增量专家通信 | `engine/inc_moe.py` | 只传 delta 的专家传输 vs 全量重装；中继成本对比 |
-| 推测稀疏预填充 | `engine/spec_prefill.py` | U 形层组重要性打分、run/defer/skip 三档分类 |
-| PD 解耦 | `engine/pd_disagg.py` | Prefill/Decode 池分离、KV 迁移、连续批处理 |
-| 远端 KV | `engine/remote_kv.py` | 可选的节点间共享前缀 KV（HTTP + fetch-through，默认关闭） |
-| 资源探测 | `engine/resource_probe.py` | 根据实测可用资源自适应决定缓存预算 |
-| 总调度器 | `engine/scheduler.py` | 把上述模块串成请求生命周期；`SchedulerConfig` 逐项开关用于消融 |
+| 预填充机制 | `demos/demo_prefill_mechanisms.py` | 分层预填充、增量专家传输、计算/通信重叠、SpecPrefill |
+| 前缀缓存 | `demos/demo_prefix_cache.py` | radix tree KV 前缀缓存、块对齐匹配、叶子 LRU 淘汰、缓存感知路由打分 |
+| PD 解耦 | `demos/demo_pd_disagg.py` | Prefill/Decode 池分离、KV 迁移、连续批处理 |
+| 端到端调度器 | `demos/demo_scheduler_e2e.py` | 跨异构设备的完整请求生命周期 |
+| 消融矩阵 | `demos/demo_ablation.py` | 每项技术逐项开关，归因收益 |
 
-## 实测性质（来自 `tests/test_engine.py`）
+## 实测性质（来自 `verify_all.py`）
 
 测试脚本会断言下列每一个数字，回归即失败，而不是悄悄漂移：
 
@@ -59,19 +57,14 @@ python3 tests/test_engine.py
 
 ## 快速开始
 
-```python
-from engine.config import DeviceConfig, ModelConfig, SchedulerConfig
-from engine.scheduler import Request, Scheduler
+```bash
+python verify_all.py
+```
 
-sched = Scheduler(
-    [DeviceConfig(name="gpu-0"), DeviceConfig(name="gpu-1")],
-    ModelConfig(),
-    SchedulerConfig(use_layered_prefill=True, use_inc_moe=True,
-                    use_prefix_cache=True, use_pd_disagg=True),
-)
-report = sched.run_workload([Request(req_id="r1", arrival=0.0,
-                                     prompt=list(range(512)), gen_tokens=32)])
-print(report.pretty())
+或单独跑某个 demo 查看测量表：
+
+```bash
+python demos/demo_prefill_mechanisms.py
 ```
 
 ## 状态

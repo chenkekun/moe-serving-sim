@@ -13,9 +13,11 @@
 Pure Python 3 standard library — zero external dependencies. Every scheduling claim is *falsifiable*: each technique is a switch in `SchedulerConfig`, and a single test script runs the baseline against every ablation and asserts the numbers.
 
 ```bash
-python3 tests/test_engine.py
-# ... ALL PASS —— 15 assertion groups
+python verify_all.py
+# ... 5/5 passed
 ```
+
+See [RESULTS.md](RESULTS.md) for the full measurement tables and producing scripts.
 
 ## Highlights
 
@@ -27,21 +29,17 @@ python3 tests/test_engine.py
 
 ## What is simulated
 
-The engine walks a request through its full lifecycle, with every stage instrumented (TTFT / TPOT / bytes moved / cache hits / timeline):
+Each demo is self-contained and walks a request through one part of the serving lifecycle, with every stage instrumented (TTFT / TPOT / bytes moved / cache hits / timeline):
 
-| Module | File | What it models |
+| Demo | File | What it models |
 |---|---|---|
-| Device & lanes | `engine/device.py` | per-device compute/memory/network/disk bandwidth, dual-channel resource occupancy, LRU expert residency |
-| Prefix cache | `engine/prefix_cache.py` | radix-tree KV prefix cache, block-aligned match, leaf-LRU eviction, cache-aware routing score |
-| Layered prefill | `engine/layered_prefill.py` | layer-group × chunk two-dimensional pipeline, compute/comm overlap, cross-device layer pipeline |
-| Incremental expert comm | `engine/inc_moe.py` | delta-only expert transfer vs. full reload; relay cost comparison |
-| Speculative prefill | `engine/spec_prefill.py` | U-shaped layer-group importance score, run/defer/skip classification |
-| PD disaggregation | `engine/pd_disagg.py` | separate prefill/decode pools, KV migration, continuous batching |
-| Remote KV | `engine/remote_kv.py` | optional node-shared prefix KV over HTTP with fetch-through (default off) |
-| Resource probe | `engine/resource_probe.py` | adaptive cache budget from measured available resources |
-| Scheduler | `engine/scheduler.py` | ties the modules together; `SchedulerConfig` switches each technique for ablation |
+| Prefill mechanisms | `demos/demo_prefill_mechanisms.py` | layered prefill, incremental expert transfer, compute/comm overlap, SpecPrefill |
+| Prefix cache | `demos/demo_prefix_cache.py` | radix-tree KV prefix cache, block-aligned match, leaf-LRU eviction, cache-aware routing score |
+| PD disaggregation | `demos/demo_pd_disagg.py` | separate prefill/decode pools, KV migration, continuous batching |
+| End-to-end scheduler | `demos/demo_scheduler_e2e.py` | full request lifecycle across heterogeneous devices |
+| Ablation matrix | `demos/demo_ablation.py` | every technique switched on/off for attribution |
 
-## Measured properties (from `tests/test_engine.py`)
+## Measured properties (from `verify_all.py`)
 
 The test script asserts every number below, so a regression fails the run rather than silently drifting:
 
@@ -59,18 +57,14 @@ The test script asserts every number below, so a regression fails the run rather
 
 ## Quick start
 
-```python
-from engine.config import DeviceConfig, ModelConfig, SchedulerConfig
-from engine.scheduler import Request, Scheduler
+```bash
+python verify_all.py
+```
 
-sched = Scheduler(
-    devices=[DeviceConfig(name="gpu-0"), DeviceConfig(name="gpu-1")],
-    model=ModelConfig(),
-    sched=SchedulerConfig(use_layered_prefill=True, use_inc_moe=True,
-                          use_prefix_cache=True, use_pd_disagg=True),
-)
-report = sched.run_workload([Request(prompt_tokens=list(range(512)), gen_tokens=32)])
-print(report.pretty())
+Or run a single demo to see its measurement table:
+
+```bash
+python demos/demo_prefill_mechanisms.py
 ```
 
 ## Status

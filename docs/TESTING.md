@@ -1,9 +1,19 @@
 # Testing
 
 ```bash
-python3 tests/test_engine.py
+python verify_all.py
 ```
 
-The script runs four sections — component-level checks, mechanism-level assertions, an end-to-end workload, and an ablation matrix — and exits non-zero on any failed assertion.
+`verify_all.py` runs all five demos, parses their output, asserts every number against [RESULTS.md](../RESULTS.md), and exits non-zero on any mismatch.
 
-CI runs the same command on Python 3.10 and 3.12.
+## Individual demos
+
+```bash
+python demos/demo_prefill_mechanisms.py
+python demos/demo_prefix_cache.py
+python demos/demo_pd_disagg.py
+python demos/demo_scheduler_e2e.py
+python demos/demo_ablation.py
+```
+
+CI runs `verify_all.py` on Python 3.10 and 3.12.

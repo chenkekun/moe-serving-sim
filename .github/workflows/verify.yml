@@ -11,4 +11,4 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python tests/test_engine.py
+      - run: python verify_all.py

@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: python3 tests/test_engine.py
+      - run: python3 verify_all.py
       - name: Update status file
         run: |
           mkdir -p docs
