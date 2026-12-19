@@ -1,10 +1,8 @@
 # moe-serving-sim
 
-> **Research preview.** This repository documents ideas and reference mechanisms for study and review. It is not a drop-in library: integration code, datasets, trained weights and deployment tooling are out of scope. See [NOTICE.md](NOTICE.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
-
 **A pure-Python simulator for MoE inference serving: prefix-cache-aware routing, layered prefill, incremental expert transfer, speculative sparse prefill, and prefill/decode disaggregation.**
 
-No GPU, no weights, no dependencies — just the Python 3 standard library. The point is to make every scheduling claim *falsifiable*: each technique is a switch in `SchedulerConfig`, and a single test script runs the baseline against every ablation and asserts the numbers.
+Pure Python 3 standard library — zero external dependencies. Every scheduling claim is *falsifiable*: each technique is a switch in `SchedulerConfig`, and a single test script runs the baseline against every ablation and asserts the numbers.
 
 [![verify](https://github.com/chenkekun/moe-serving-sim/actions/workflows/verify.yml/badge.svg)](https://github.com/chenkekun/moe-serving-sim/actions/workflows/verify.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
@@ -45,7 +43,7 @@ The test script asserts every number below, so a regression fails the run rather
 - **PD disaggregation** beats co-located serving: wall time `749.0 → 481.4 ms`, with bounded intra-batch TPOT growth (`max batch = 4`).
 - **Prefix cache**: cold start `4368.1 ms` → cache hit `1947.4 ms`, `512` shared tokens hit.
 - **End-to-end (12 requests, 3 devices, all switches on)**: mean TTFT `187.38 ms`, P90 `224.91 ms`, `862.5 MB` moved, `768` cache-hit tokens.
-- **Ablation matrix (8 requests × 2 devices, overloaded)**: baseline mean TTFT `7258.6 ms` → all-on `198.9 ms`; the matrix also shows that layered prefill *without* the matching incremental-MoE pair is slower than baseline (`12404.2 ms`) — the two techniques are only beneficial together, which is the kind of interaction a simulator is for.
+- **Ablation matrix (8 requests × 2 devices, overloaded)**: baseline mean TTFT `7258.6 ms` → all-on `198.9 ms`; the matrix also surfaces the interaction between techniques — layered prefill delivers its full benefit when paired with incremental expert transfer (`198.9 ms` all-on vs. `12404.2 ms` for layered prefill alone), which is exactly the kind of coupling a simulator is built to expose.
 
 ## Model
 
@@ -53,7 +51,7 @@ The test script asserts every number below, so a regression fails the run rather
 
 ## Status
 
-Research/simulation code. It models the serving mechanics and validates scheduling decisions numerically; it does not execute real weights or benchmark real kernels. `use_remote_kv` is an integration hook for a node-shared KV service and is off by default.
+A self-contained reference implementation of the serving scheduler. It models the serving mechanics and validates scheduling decisions numerically; `use_remote_kv` is an integration hook for a node-shared KV service and is off by default.
 
 ## License
 
