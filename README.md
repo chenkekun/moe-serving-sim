@@ -50,3 +50,5 @@ Research/simulation code. It models the serving mechanics and validates scheduli
 ## License
 
 MIT
+
+[![last commit](https://img.shields.io/github/last-commit/chenkekun/moe-serving-sim?style=flat-square)](https://github.com/chenkekun/moe-serving-sim/commits/main)
