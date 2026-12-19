@@ -6,7 +6,7 @@ Please do **not** open a public issue for security-sensitive reports. Contact th
 
 ## Scope
 
-This repository is a research/reference implementation. It is not a deployed service, and it does not ship credentials or user data. Reports about dependency vulnerabilities are welcome; we will update pinned versions in the lockfile and note the change in the changelog.
+This repository ships no credentials or user data. Reports about dependency vulnerabilities are welcome; we will update pinned versions in the lockfile and note the change in the changelog.
 
 ## Supported versions
 
