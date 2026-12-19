@@ -1,5 +1,7 @@
 # moe-serving-sim
 
+> **Research preview.** This repository documents ideas and reference mechanisms for study and review. It is not a drop-in library: integration code, datasets, trained weights and deployment tooling are out of scope. See [NOTICE.md](NOTICE.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
 **A pure-Python simulator for MoE inference serving: prefix-cache-aware routing, layered prefill, incremental expert transfer, speculative sparse prefill, and prefill/decode disaggregation.**
 
 No GPU, no weights, no dependencies — just the Python 3 standard library. The point is to make every scheduling claim *falsifiable*: each technique is a switch in `SchedulerConfig`, and a single test script runs the baseline against every ablation and asserts the numbers.
