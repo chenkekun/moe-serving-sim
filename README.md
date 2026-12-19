@@ -2,20 +2,28 @@
 
 **A pure-Python simulator for MoE inference serving: prefix-cache-aware routing, layered prefill, incremental expert transfer, speculative sparse prefill, and prefill/decode disaggregation.**
 
-Pure Python 3 standard library — zero external dependencies. Every scheduling claim is *falsifiable*: each technique is a switch in `SchedulerConfig`, and a single test script runs the baseline against every ablation and asserts the numbers.
-
 [![verify](https://github.com/chenkekun/moe-serving-sim/actions/workflows/verify.yml/badge.svg)](https://github.com/chenkekun/moe-serving-sim/actions/workflows/verify.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![deps](https://img.shields.io/badge/dependencies-stdlib%20only-green)
-![license](https://img.shields.io/badge/license-MIT-blue)
+![license](https://img.shields.io/badge/license-Research-blue)
 [![status](https://img.shields.io/badge/status-CI%20passing-2ea44f)](docs/status.md)
 
 **English** | [简体中文](README.zh-CN.md)
+
+Pure Python 3 standard library — zero external dependencies. Every scheduling claim is *falsifiable*: each technique is a switch in `SchedulerConfig`, and a single test script runs the baseline against every ablation and asserts the numbers.
 
 ```bash
 python3 tests/test_engine.py
 # ... ALL PASS —— 15 assertion groups
 ```
+
+## Highlights
+
+- **Full request-lifecycle model** — routing → prefix cache → speculative prefill → layered prefill → PD disaggregation → accounting, all instrumented.
+- **Six independently switchable techniques** — layered prefill, incremental expert transfer, compute/comm overlap, prefix cache, SpecPrefill, PD disaggregation.
+- **Ablation-first design** — every mechanism has a baseline on the same code path; the matrix attributes each gain to its switch.
+- **Zero dependencies** — standard library only; runs anywhere Python 3.10+ runs.
+- **CI-enforced numbers** — the test script asserts every published measurement.
 
 ## What is simulated
 
@@ -49,12 +57,38 @@ The test script asserts every number below, so a regression fails the run rather
 
 `ModelConfig` defaults to a sparse MoE: 32 layers, layer group size 8, 1024 fine-grained experts, top-k 3, shared expert, configurable per-token KV bytes. `DeviceConfig` models heterogeneous nodes (different FLOPs, memory bandwidth, network bandwidth, expert cache capacity). All parameters are plain dataclasses — construct them directly in tests or load them from your own config.
 
+## Quick start
+
+```python
+from engine.config import DeviceConfig, ModelConfig, SchedulerConfig
+from engine.scheduler import Request, Scheduler
+
+sched = Scheduler(
+    devices=[DeviceConfig(name="gpu-0"), DeviceConfig(name="gpu-1")],
+    model=ModelConfig(),
+    sched=SchedulerConfig(use_layered_prefill=True, use_inc_moe=True,
+                          use_prefix_cache=True, use_pd_disagg=True),
+)
+report = sched.run_workload([Request(prompt_tokens=list(range(512)), gen_tokens=32)])
+print(report.pretty())
+```
+
 ## Status
 
 A self-contained reference implementation of the serving scheduler. It models the serving mechanics and validates scheduling decisions numerically; `use_remote_kv` is an integration hook for a node-shared KV service and is off by default.
 
+## Citation
+
+```bibtex
+@software{chen2026moeservingsim,
+  author  = {Chen, Kekun},
+  title   = {moe-serving-sim: A Pure-Python Simulator for MoE Inference Serving},
+  year    = {2026},
+  version = {0.5.0},
+  url     = {https://github.com/chenkekun/moe-serving-sim}
+}
+```
+
 ## License
 
-MIT
-
-[![last commit](https://img.shields.io/github/last-commit/chenkekun/moe-serving-sim?style=flat-square)](https://github.com/chenkekun/moe-serving-sim/commits/main)
+Released under the Chen Kekun Research License — free for research, evaluation and learning; commercial use and redistribution require permission. See [LICENSE](LICENSE).
