@@ -12,7 +12,7 @@ All notable changes to `moe-serving-sim` are documented here. The format follows
 
 ### Changed
 
-- Adaptive cache budget derived from measured available resources; removed fixed ceilings.
+- Adaptive cache budget derived from measured available resources.
 
 ## [0.4.0] - 2026-10-09
 
